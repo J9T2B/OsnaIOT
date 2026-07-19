@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -89,14 +90,91 @@ async def async_setup_entry(
     coordinator: OsnabrueckCoordinator = hass.data[DOMAIN][entry.entry_id]
     thing_names: dict[str, str] = entry.data.get(CONF_THING_NAMES, {})
 
-    entities: list[OsnabrueckSensor] = []
+    entities: list[SensorEntity] = []
     for thing_id, datastreams in (coordinator.data or {}).items():
         thing_name = thing_names.get(str(thing_id), f"Thing {thing_id}")
         for ds in datastreams:
             entities.append(
                 OsnabrueckSensor(coordinator, entry, thing_id, thing_name, ds)
             )
+
+        # Extra metadata from the Thing itself (capacity, prices, opening
+        # hours, ...). Disabled by default — enable per station as needed.
+        details = coordinator.details.get(thing_id) or {}
+        properties = details.get("properties") or {}
+        if properties or details.get("description"):
+            entities.append(
+                OsnabrueckInfoSensor(coordinator, thing_id, thing_name, details)
+            )
+        capacity = properties.get("capacity")
+        if isinstance(capacity, (int, float)) and not isinstance(capacity, bool):
+            entities.append(
+                OsnabrueckCapacitySensor(coordinator, thing_id, thing_name, capacity)
+            )
     async_add_entities(entities)
+
+
+def _station_device(thing_id: int, thing_name: str) -> DeviceInfo:
+    return DeviceInfo(
+        identifiers={(DOMAIN, str(thing_id))},
+        name=thing_name,
+        manufacturer="Stadt Osnabrück",
+        model="SensorThings Thing",
+        configuration_url=f"https://daten-api.osnabrueck.de/v1.1/Things({thing_id})",
+    )
+
+
+class OsnabrueckInfoSensor(CoordinatorEntity[OsnabrueckCoordinator], SensorEntity):
+    """Static metadata of a station (opening hours, prices, services, ...).
+
+    Disabled by default; enable it on the device page if needed.
+    """
+
+    _attr_has_entity_name = True
+    _attr_entity_registry_enabled_default = False
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:information-outline"
+    _attr_translation_key = "station_info"
+
+    def __init__(
+        self,
+        coordinator: OsnabrueckCoordinator,
+        thing_id: int,
+        thing_name: str,
+        details: dict[str, Any],
+    ) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{DOMAIN}_{thing_id}_info"
+        self._attr_device_info = _station_device(thing_id, thing_name)
+        description = details.get("description") or ""
+        self._attr_native_value = description[:255] or "Info"
+        self._attr_extra_state_attributes = {
+            key: value
+            for key, value in (details.get("properties") or {}).items()
+        }
+
+
+class OsnabrueckCapacitySensor(
+    CoordinatorEntity[OsnabrueckCoordinator], SensorEntity
+):
+    """Total capacity of a car park (static). Disabled by default."""
+
+    _attr_has_entity_name = True
+    _attr_entity_registry_enabled_default = False
+    _attr_icon = "mdi:car-multiple"
+    _attr_translation_key = "capacity"
+
+    def __init__(
+        self,
+        coordinator: OsnabrueckCoordinator,
+        thing_id: int,
+        thing_name: str,
+        capacity: int | float,
+    ) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{DOMAIN}_{thing_id}_capacity"
+        self._attr_device_info = _station_device(thing_id, thing_name)
+        self._attr_native_value = capacity
 
 
 class OsnabrueckSensor(CoordinatorEntity[OsnabrueckCoordinator], SensorEntity):

@@ -41,6 +41,10 @@
   "entity": {
     "device_tracker": {
       "station_location": { "name": "Standort" }
+    },
+    "sensor": {
+      "station_info": { "name": "Stationsinfo" },
+      "capacity": { "name": "Kapazität" }
     }
   },
   "selector": {

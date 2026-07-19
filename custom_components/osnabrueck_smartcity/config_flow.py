@@ -100,7 +100,8 @@ class OsnabrueckConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         if self._category == CATEGORY_SEARCH:
-            filter_expr = f"substringof('{self._search}',name)"
+            # tolower(): the FROST server matches case-sensitively otherwise
+            filter_expr = f"substringof('{self._search.lower()}',tolower(name))"
         else:
             filter_expr = CATEGORY_FILTERS[self._category]
 
@@ -181,7 +182,7 @@ class OsnabrueckOptionsFlow(OptionsFlow):
         category = entry.data.get(CONF_CATEGORY)
         if category == CATEGORY_SEARCH:
             search = (entry.data.get(CONF_SEARCH) or "").replace("'", "''")
-            filter_expr = f"substringof('{search}',name)"
+            filter_expr = f"substringof('{search.lower()}',tolower(name))"
         else:
             filter_expr = CATEGORY_FILTERS.get(category) or "id gt 0"
 

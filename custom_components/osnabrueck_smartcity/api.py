@@ -53,6 +53,17 @@ class OsnabrueckApi:
             url = data.get("@iot.nextLink")
         return things
 
+    async def async_get_thing_details(self, thing_id: int) -> dict[str, Any]:
+        """Return description and properties (metadata) of a Thing."""
+        url = f"{BASE_URL}/Things({thing_id})"
+        params = {"$select": "description,properties"}
+        data = await self._get(url, params)
+        description = " ".join((data.get("description") or "").split())
+        return {
+            "description": description,
+            "properties": data.get("properties") or {},
+        }
+
     async def async_get_thing_location(
         self, thing_id: int
     ) -> tuple[float, float] | None:

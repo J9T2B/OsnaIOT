@@ -29,7 +29,8 @@ class OsnabrueckCoordinator(DataUpdateCoordinator[dict[int, list[dict[str, Any]]
         self.api = api
         self.thing_ids: list[int] = [int(t) for t in entry.data[CONF_THING_IDS]]
         self.locations: dict[int, tuple[float, float] | None] = {}
-        self._locations_loaded = False
+        self.details: dict[int, dict[str, Any]] = {}
+        self._metadata_loaded = False
         interval = entry.options.get(
             CONF_SCAN_INTERVAL, entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         )
@@ -43,7 +44,7 @@ class OsnabrueckCoordinator(DataUpdateCoordinator[dict[int, list[dict[str, Any]]
 
     async def _async_update_data(self) -> dict[int, list[dict[str, Any]]]:
         try:
-            if not self._locations_loaded:
+            if not self._metadata_loaded:
                 locations = await asyncio.gather(
                     *(
                         self.api.async_get_thing_location(thing_id)
@@ -55,7 +56,22 @@ class OsnabrueckCoordinator(DataUpdateCoordinator[dict[int, list[dict[str, Any]]
                     thing_id: (loc if not isinstance(loc, BaseException) else None)
                     for thing_id, loc in zip(self.thing_ids, locations)
                 }
-                self._locations_loaded = True
+                details = await asyncio.gather(
+                    *(
+                        self.api.async_get_thing_details(thing_id)
+                        for thing_id in self.thing_ids
+                    ),
+                    return_exceptions=True,
+                )
+                self.details = {
+                    thing_id: (
+                        det
+                        if not isinstance(det, BaseException)
+                        else {"description": "", "properties": {}}
+                    )
+                    for thing_id, det in zip(self.thing_ids, details)
+                }
+                self._metadata_loaded = True
 
             results = await asyncio.gather(
                 *(
