@@ -1,0 +1,11 @@
+{
+  "domain": "osnabrueck_smartcity",
+  "name": "Osnabrück Smart City",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://datenplattform.osnabrueck.de/daten-api-osnabrueck/",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "1.1.2"
+}

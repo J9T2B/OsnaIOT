@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Osnabrück Smart City",
+        "description": "Select a data category from the Datenplattform Osnabrück.",
+        "data": { "category": "Category" }
+      },
+      "search": {
+        "title": "Search sensors",
+        "description": "Enter part of a station name (e.g. 'Nettebad').",
+        "data": { "search": "Search term" }
+      },
+      "things": {
+        "title": "Select stations",
+        "description": "Choose one or more stations/sensors to add.",
+        "data": { "thing_ids": "Stations" }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Could not connect to daten-api.osnabrueck.de.",
+      "no_things_found": "No stations found for this category.",
+      "already_configured": "This selection is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adjust stations",
+        "description": "Add or remove stations and set the polling interval.",
+        "data": {
+          "thing_ids": "Stations",
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Could not connect to daten-api.osnabrueck.de."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "station_location": { "name": "Station location" }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "parking": "Parking (garages & spaces)",
+        "disabled_parking": "Accessible parking spaces",
+        "ev_charging": "EV charging stations",
+        "traffic": "Traffic counting",
+        "groundwater": "Groundwater (GWM)",
+        "weather": "Weather stations",
+        "soil": "Soil sensors (tree irrigation)",
+        "water_level": "Water level measurement",
+        "search": "Search by name…"
+      }
+    }
+  }
+}

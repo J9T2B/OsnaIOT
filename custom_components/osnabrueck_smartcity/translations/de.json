@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Osnabrück Smart City",
+        "description": "Wähle eine Datenkategorie der Datenplattform Osnabrück.",
+        "data": { "category": "Kategorie" }
+      },
+      "search": {
+        "title": "Sensoren suchen",
+        "description": "Teil eines Stationsnamens eingeben (z. B. 'Nettebad').",
+        "data": { "search": "Suchbegriff" }
+      },
+      "things": {
+        "title": "Stationen auswählen",
+        "description": "Eine oder mehrere Stationen/Sensoren auswählen.",
+        "data": { "thing_ids": "Stationen" }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Verbindung zu daten-api.osnabrueck.de fehlgeschlagen.",
+      "no_things_found": "Keine Stationen für diese Kategorie gefunden.",
+      "already_configured": "Diese Auswahl ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stationen anpassen",
+        "description": "Stationen hinzufügen/entfernen und Abfrageintervall festlegen.",
+        "data": {
+          "thing_ids": "Stationen",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Verbindung zu daten-api.osnabrueck.de fehlgeschlagen."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "station_location": { "name": "Standort" }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "parking": "Parken (Parkhäuser & Parkplätze)",
+        "disabled_parking": "Behindertenparkplätze",
+        "ev_charging": "E-Ladestationen",
+        "traffic": "Verkehrszählung",
+        "groundwater": "Grundwasser (GWM)",
+        "weather": "Wetterstationen",
+        "soil": "Bodensensoren (Baumbewässerung)",
+        "water_level": "Pegelmessung",
+        "search": "Nach Name suchen…"
+      }
+    }
+  }
+}
